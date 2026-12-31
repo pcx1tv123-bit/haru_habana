@@ -8,43 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-:root{--bg:#f8f9fb;--surface:#ffffff;--pink-light:#f8bcc8;--pink:#ec8ea2;--pink-deep:#df6b84;--charcoal:#2f3136;--ink:#22242a;--muted:#6c727f;--line:#e8eaf0;--shadow:0 14px 36px rgba(47,49,54,.1)}
-body.theme-dark{--bg:#16181f;--surface:#21242e;--ink:#f3f4f8;--muted:#a6adbd;--line:#313646}
-body{font-family:'Noto Sans Thai','Kanit',system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0%,color-mix(in srgb,var(--pink) 18%,transparent) 0%,transparent 44%),radial-gradient(circle at 92% 14%,color-mix(in srgb,var(--pink-deep) 14%,transparent) 0%,transparent 40%),var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.login-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow)}
-.head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.logo{position:relative;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;font-size:22px;overflow:hidden;flex:none}
-.logo img{width:100%;height:100%;object-fit:cover}
-.badge{position:absolute;right:-2px;bottom:-2px;width:19px;height:19px;border-radius:999px;background:var(--charcoal);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
-h1{font-family:'Kanit','Noto Sans Thai',sans-serif;font-size:22px;line-height:1.2}
-.sub{font-size:13px;color:var(--muted)}
-.time-tag{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;padding:7px 13px;border-radius:14px;background:color-mix(in srgb,var(--pink) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--pink) 38%,var(--line));font-size:12.5px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.45}
-.time-dot{width:8px;height:8px;border-radius:999px;background:var(--pink-deep);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 35%,transparent);animation:pulseDot 1.8s ease-in-out infinite;flex:none}
-#thaiTimeText{white-space:pre-line}
-@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.45}}
-.field{margin-bottom:14px}
-label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
-input[type=email]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-size:15px;outline:none}
-input[type=email]:focus{border-color:var(--pink-deep);background:var(--surface)}
-.btn{width:100%;padding:12px 16px;border:none;border-radius:999px;background:var(--pink-deep);color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:.16s}
-.btn:hover{filter:brightness(1.07)}
-.hint{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.55}
-.hint code{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--ink);padding:1px 6px;border-radius:6px}
-.recent{margin-top:16px;display:flex;flex-direction:column;gap:8px}
-.recent-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer;text-align:left}
-.recent-btn:hover{border-color:var(--pink)}
-.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#fcebf0;color:#b2435d}
-</style>
+<link rel="stylesheet" href="login.css">
 </head>
 <body>
 <div class="login-card">
 
-  <script>
-        sessionStorage.setItem('visited_index', 'true');
-  </script>
+  
 
   <div class="time-tag" id="thaiTimeTag" title="เวลาประเทศไทย (Asia/Bangkok)">
     <span class="time-dot"></span>
@@ -70,129 +39,8 @@ input[type=email]:focus{border-color:var(--pink-deep);background:var(--surface)}
   <div class="recent" id="recentBox"></div>
 </div>
 
-<script>
-const DB_KEY = "figuraHub.db.v8";
-const PROFILES_BY_EMAIL_KEY = "figuraHub.profilesByEmail.v1";
-const ACTIVE_EMAIL_KEY = "figuraHub.activeEmail.v1";
-const DEFAULT_ADMIN_EMAILS = ["pcx1tv@gmail.com"];
 
-const normEmail = e => (e || "").trim().toLowerCase();
-const $ = id => document.getElementById(id);
-
-function updateThaiTime() {
-  const el = $("thaiTimeText");
-  if (!el) return;
-  const now = new Date();
-  const datePart = new Intl.DateTimeFormat("th-TH", {
-    timeZone: "Asia/Bangkok",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-  }).format(now);
-  const timePart = new Intl.DateTimeFormat("th-TH", {
-    timeZone: "Asia/Bangkok",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false
-  }).format(now);
-  el.textContent = `${datePart} \n ${timePart} น.`;
-}
-
-function loadDB() {
-  try {
-    const raw = localStorage.getItem(DB_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (_) {}
-  return { settings: { siteName: "Figura Hub", theme: "light", colorMain: "#df6b84", colorSoft: "#ec8ea2", favicon: "", adminEmails: DEFAULT_ADMIN_EMAILS } };
-}
-
-function getAdminEmails(db) {
-  const list = Array.isArray(db?.settings?.adminEmails) && db.settings.adminEmails.length
-    ? db.settings.adminEmails
-    : DEFAULT_ADMIN_EMAILS;
-  return new Set([...list, ...DEFAULT_ADMIN_EMAILS].map(normEmail).filter(Boolean));
-}
-
-function applyTheme() {
-  const db = loadDB();
-  const s = db.settings || {};
-  document.body.classList.toggle("theme-dark", s.theme === "dark");
-  document.documentElement.style.setProperty("--pink-deep", s.colorMain || "#df6b84");
-  document.documentElement.style.setProperty("--pink", s.colorSoft || "#ec8ea2");
-  if (s.siteName) {
-    $("brandTitle").textContent = s.siteName;
-    document.title = `เข้าสู่ระบบ — ${s.siteName}`;
-  }
-  if (s.favicon) {
-    $("siteFavicon").href = s.favicon;
-    $("logoBox").innerHTML = `<img src="${s.favicon.replace(/"/g, "&quot;")}" alt=""><span class="badge">↓</span>`;
-  }
-}
-
-function loadProfilesMap() {
-  try {
-    const m = JSON.parse(localStorage.getItem(PROFILES_BY_EMAIL_KEY));
-    if (m && typeof m === "object") return m;
-  } catch (_) {}
-  return {};
-}
-
-function renderRecent() {
-  const db = loadDB();
-  const admins = getAdminEmails(db);
-  const map = loadProfilesMap();
-  const emails = Object.keys(map).filter(Boolean);
-  if (!emails.length) {
-    $("recentBox").innerHTML = "";
-    return;
-  }
-  $("recentBox").innerHTML = emails.slice(0, 5).map(em => {
-    const isAdm = admins.has(normEmail(em));
-    return `<button type="button" class="recent-btn" data-em="${em.replace(/"/g, "&quot;")}"><span>${em}</span><span class="tag">${isAdm ? "admin.html" : "general.html"}</span></button>`;
-  }).join("");
-  $("recentBox").querySelectorAll("[data-em]").forEach(btn => {
-    btn.addEventListener("click", () => loginWithEmail(btn.dataset.em));
-  });
-}
-
-function loginWithEmail(rawEmail) {
-  const email = normEmail(rawEmail);
-  if (!email) return;
-  const db = loadDB();
-  const admins = getAdminEmails(db);
-  const map = loadProfilesMap();
-  if (!map[email]) {
-    map[email] = {
-      email,
-      name: email.split("@")[0] || "ผู้ใช้งาน",
-      avatar: admins.has(email) ? "👑" : "🐧",
-      photo: "",
-      favorites: []
-    };
-  }
-  localStorage.setItem(PROFILES_BY_EMAIL_KEY, JSON.stringify(map));
-  localStorage.setItem(ACTIVE_EMAIL_KEY, email);
-  location.href = admins.has(email) ? "./admin.html" : "./general.html";
-}
-
-$("loginForm").addEventListener("submit", e => {
-  e.preventDefault();
-  loginWithEmail($("emailInput").value);
-});
-
-window.addEventListener("storage", e => {
-  if (e.key === DB_KEY) applyTheme();
-  if (e.key === PROFILES_BY_EMAIL_KEY || e.key === ACTIVE_EMAIL_KEY) renderRecent();
-});
-
-const prevActive = normEmail(localStorage.getItem(ACTIVE_EMAIL_KEY));
-if (prevActive) $("emailInput").value = prevActive;
-applyTheme();
-renderRecent();
-updateThaiTime();
-setInterval(updateThaiTime, 1000);
-</script>
+<script src="security.js"></script>
+<script src="login.js"></script>
 </body>
 </html>
