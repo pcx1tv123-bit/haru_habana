@@ -13,11 +13,13 @@
   };
   const ADMIN_EMAILS = ['pcx1tv@gmail.com'];
   const DOC = { collection: 'siteData', id: 'public' };
-  let app, auth, firestore;
+  let app, auth, firestore, storage;
   try {
     app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
     auth = firebase.auth();
     firestore = firebase.firestore();
+    if (!firebase.storage) throw new Error('Firebase Storage SDK ยังไม่ได้โหลด');
+    storage = firebase.storage();
   } catch (error) {
     console.error('[Figura Hub] Firebase initialization failed:', error);
   }
@@ -44,6 +46,22 @@
     async readSiteData() {
       const snap = await docRef().get();
       return snap.exists ? snap.data().payload || null : null;
+    },
+    async uploadDataUrl(dataUrl, folder, fileName) {
+      const user = auth && auth.currentUser;
+      if (!isAdmin(user)) throw new Error('บัญชีนี้ไม่มีสิทธิ์อัปโหลดไฟล์เว็บไซต์');
+      if (!storage) throw new Error('Firebase Storage ยังไม่พร้อมใช้งาน');
+      if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return dataUrl;
+      const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+      if (!match) throw new Error('รูปภาพไม่อยู่ในรูปแบบที่รองรับ');
+      const mime = match[1];
+      const ext = mime === 'image/jpeg' ? 'jpg' : (mime.split('/')[1] || 'png').replace('jpeg','jpg');
+      const safeFolder = String(folder || 'site-assets').replace(/[^a-zA-Z0-9/_-]/g, '');
+      const safeName = String(fileName || 'image').replace(/[^a-zA-Z0-9_-]/g, '');
+      const path = `${safeFolder}/${safeName}-${Date.now()}.${ext}`;
+      const ref = storage.ref().child(path);
+      await ref.putString(dataUrl, 'data_url', { contentType: mime, cacheControl: 'public,max-age=31536000,immutable' });
+      return await ref.getDownloadURL();
     },
     async writeSiteData(payload) {
       const user = auth && auth.currentUser;

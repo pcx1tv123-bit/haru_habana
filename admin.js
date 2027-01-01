@@ -150,12 +150,29 @@ function save(){
   if(!window.FHCloud)return Promise.resolve(false);
   return window.FHCloud.ready.then(user=>{
     if(!window.FHCloud.isAdmin(user))throw new Error('ยังไม่ได้ยืนยันสิทธิ์ Admin กับ Google');
-    const snapshot=JSON.parse(payload);
-    cloudWriteQueue=cloudWriteQueue.catch(()=>{}).then(()=>window.FHCloud.writeSiteData(snapshot));
-    return cloudWriteQueue.then(()=>version);
+    cloudWriteQueue=cloudWriteQueue.catch(()=>{}).then(async()=>{
+      const snapshot=JSON.parse(payload);
+      // Site artwork must live in Firebase Storage, not inside the Firestore document.
+      for(const key of ['favicon','heroImg']){
+        const value=snapshot.settings && snapshot.settings[key];
+        if(typeof value==='string' && value.startsWith('data:image/')){
+          snapshot.settings[key]=await window.FHCloud.uploadDataUrl(value,'site-assets',key);
+        }
+      }
+      await window.FHCloud.writeSiteData(snapshot);
+      // Keep local cache aligned with the canonical URLs saved in Cloud.
+      if(version===cloudWriteVersion){
+        db.settings.favicon=snapshot.settings.favicon;
+        db.settings.heroImg=snapshot.settings.heroImg;
+        dbCache=db;
+        localStorage.setItem(DB_KEY,JSON.stringify(db));
+      }
+      return version;
+    });
+    return cloudWriteQueue;
   }).catch(err=>{
     console.error('[Figura Hub] Cloud save failed:',err);
-    toast('บันทึกในเครื่องแล้ว แต่ส่งข้อมูลส่วนกลางไม่สำเร็จ: '+(err.message||''));
+    toast('บันทึกไม่สำเร็จ: '+(err.message||'กรุณาตรวจสอบ Firebase Storage Rules'));
     return false;
   });
 }
@@ -486,7 +503,7 @@ $("settingsPageForm").addEventListener("submit",e=>{
   s.favicon=favImgData||$("s_favUrl").value.trim()||s.favicon;s.heroImg=heroImgData||$("s_heroUrl").value.trim()||s.heroImg;
   s.heroTag=$("s_heroTag").value.trim();s.heroT1=$("s_heroT1").value.trim();s.heroT2=$("s_heroT2").value.trim();
   s.heroLead=$("s_heroLead").value.trim();s.catTitle=$("s_catTitle").value.trim();s.annTitle=$("s_annTitle").value.trim();s.footNote=$("s_footNote").value.trim();
-  save();scheduleRender();toast("บันทึกการตั้งค่าทั้งหมดแล้ว");
+  save().then(ok=>{scheduleRender();if(ok!==false)toast("บันทึกการตั้งค่าและซิงก์ไปยังผู้ใช้ทุกคนแล้ว");});
 });
 $("settingsReset").addEventListener("click",async()=>{if(await askConfirm("คืนค่าการตั้งค่าทั้งหมด?")){db.settings={...DEFAULT_SETTINGS};db.categories=JSON.parse(JSON.stringify(DEFAULT_CATS));save();scheduleRender();renderSettingsPage();toast("คืนค่าแล้ว");}});
 
