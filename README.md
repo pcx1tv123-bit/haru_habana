@@ -29,7 +29,7 @@
 1. อัปโหลดไฟล์ทั้งหมดใน ZIP ไปไว้ในโฟลเดอร์เดียวกันบน GitHub Pages/เว็บโฮสต์เดิม
 2. เปิดหน้า `index.html`
 3. กด **เข้าสู่ระบบด้วย Google**
-4. บัญชี `pcx1tv@gmail.com` จะเข้า `admin.html`; บัญชี Google อื่นจะเข้า `general.html`
+4. บัญชี `pcx1tv@gmail.com` (ตามรายการ Admin ใน `firebase-bridge.js`) จะเข้า `admin.html`; Google Account อื่นทุกบัญชีจะเข้า `general.html` ได้ทันที ไม่ต้องเป็นอีเมล Admin และไม่ต้องให้ Admin อนุมัติ
 5. ตั้งค่าจากหน้า Admin แล้วกดบันทึก หน้าเว็บไซต์ทั่วไปจะรับค่าจาก Firestore แบบเรียลไทม์ ไม่ต้องใช้ Google Account เดียวกันและไม่ต้องเปิด Browser Profile เดียวกัน
 
 ## ข้อมูลที่ซิงก์
@@ -50,3 +50,10 @@
 - หากเห็น `permission-denied` ให้ตรวจสอบว่าเผยแพร่ Rules แล้ว และเข้าสู่ระบบด้วยบัญชี Admin ที่ระบุ
 - หากเห็น `auth/unauthorized-domain` ให้เพิ่ม hostname เว็บไซต์ใน Authorized domains
 - ใช้งานผ่าน HTTPS/เว็บโฮสต์ ไม่ควรเปิดไฟล์ด้วย `file://`
+
+
+## สิทธิ์ผู้ใช้ทั่วไปและ Admin
+- ผู้ใช้ทั่วไปกดเข้าสู่ระบบด้วย Google ด้วยบัญชีของตัวเองได้เลย ระบบจะส่งไปหน้า `general.html` โดยอัตโนมัติ
+- ไม่ต้องใช้อีเมลเดียวกับ Admin และไม่ต้องเพิ่มอีเมลผู้ใช้ทั่วไปไว้ในรายการ Admin
+- เฉพาะอีเมลที่ระบุใน `ADMIN_EMAILS` ภายใน `firebase-bridge.js` เท่านั้นที่เข้า `admin.html` และเขียนข้อมูลเว็บไซต์ได้
+- Firestore Rules อนุญาตให้อ่าน `siteData/public` ได้ แต่จำกัดการเขียนไว้เฉพาะ Admin ที่กำหนด

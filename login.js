@@ -1,5 +1,4 @@
 sessionStorage.setItem('visited_index', 'true');
-const DEFAULT_ADMIN_EMAILS = ['pcx1tv@gmail.com'];
 const $ = id => document.getElementById(id);
 const normEmail = e => String(e || '').trim().toLowerCase();
 function updateThaiTime() {
@@ -19,10 +18,15 @@ function applyTheme(db) {
 }
 async function routeSignedInUser(user) {
   if (!user) return;
+
+  // Google users do not need to be on the Admin allowlist.
+  // Only the explicitly configured Admin account is sent to admin.html.
   const email = normEmail(user.email);
-  if (!email) throw new Error('ไม่พบอีเมลในบัญชี Google');
-  const isAdmin = DEFAULT_ADMIN_EMAILS.includes(email);
-  localStorage.setItem('figuraHub.activeEmail.v1', email);
+  const isAdmin = window.FHCloud.isAdmin(user);
+
+  if (email) localStorage.setItem('figuraHub.activeEmail.v1', email);
+  else localStorage.setItem('figuraHub.activeUid.v1', user.uid);
+
   location.replace(isAdmin ? './admin.html' : './general.html');
 }
 $('googleLoginBtn').addEventListener('click', async () => {
@@ -31,9 +35,14 @@ $('googleLoginBtn').addEventListener('click', async () => {
   try { const user = await window.FHCloud.signInWithGoogle(); await routeSignedInUser(user); }
   catch (error) {
     console.error(error);
-    $('loginStatus').textContent = error?.code === 'auth/unauthorized-domain'
+    const code = error?.code || '';
+    $('loginStatus').textContent = code === 'auth/unauthorized-domain'
       ? 'โดเมนเว็บไซต์ยังไม่ได้เพิ่มใน Firebase Authentication → Settings → Authorized domains'
-      : `เข้าสู่ระบบไม่สำเร็จ: ${error.message || 'กรุณาลองใหม่'}`;
+      : code === 'auth/operation-not-allowed'
+        ? 'Firebase ยังไม่ได้เปิด Google Sign-in ใน Authentication → Sign-in method'
+        : code === 'auth/popup-blocked'
+          ? 'เบราว์เซอร์บล็อกหน้าต่าง Google กรุณาอนุญาต Pop-ups แล้วลองอีกครั้ง'
+          : `เข้าสู่ระบบไม่สำเร็จ: ${error.message || 'กรุณาลองใหม่'}`;
     btn.disabled = false; btn.textContent = 'เข้าสู่ระบบด้วย Google';
   }
 });
