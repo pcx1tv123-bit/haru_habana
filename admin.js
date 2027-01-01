@@ -139,12 +139,25 @@ function loadDB(){
   dbCache=defaultDB();return dbCache;
 }
 let db=loadDB();
+// Serialize shared-site writes so rapid Admin edits cannot arrive out of order.
+let cloudWriteQueue=Promise.resolve();
+let cloudWriteVersion=0;
 function save(){
   dbCache=db;
-  localStorage.setItem(DB_KEY,JSON.stringify(db));
-  if(window.FHCloud && window.FHCloud.isAdmin(window.FHCloud.getUser())){
-    window.FHCloud.writeSiteData(db).catch(err=>{console.error('[Figura Hub] Cloud save failed:',err);toast('บันทึกในเครื่องแล้ว แต่ซิงก์ Cloud ไม่สำเร็จ: '+(err.message||''));});
-  }
+  const payload=JSON.stringify(db);
+  localStorage.setItem(DB_KEY,payload);
+  const version=++cloudWriteVersion;
+  if(!window.FHCloud)return Promise.resolve(false);
+  return window.FHCloud.ready.then(user=>{
+    if(!window.FHCloud.isAdmin(user))throw new Error('ยังไม่ได้ยืนยันสิทธิ์ Admin กับ Google');
+    const snapshot=JSON.parse(payload);
+    cloudWriteQueue=cloudWriteQueue.catch(()=>{}).then(()=>window.FHCloud.writeSiteData(snapshot));
+    return cloudWriteQueue.then(()=>version);
+  }).catch(err=>{
+    console.error('[Figura Hub] Cloud save failed:',err);
+    toast('บันทึกในเครื่องแล้ว แต่ส่งข้อมูลส่วนกลางไม่สำเร็จ: '+(err.message||''));
+    return false;
+  });
 }
 
 function loadProfile(){
