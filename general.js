@@ -34,7 +34,7 @@ const SEED_ITEMS=[
   {id:"s5",cat:"skin",title:"NameMC — ค้นหาสกินและผู้เล่น",desc:"ค้นสกินยอดนิยมและดาวน์โหลดสกิน",url:"https://namemc.com/skins",img:"",images:[],date:"2026-12-22",locked:false,keyHint:""}
 ];
 const SEED_ANNS=[
-  {id:"a1",title:"ยินดีต้อนรับสู่หน้าผู้ใช้ทั่วไป",body:"หน้านี้เชื่อมต่อข้อมูลและธีมจากหน้าแอดมิน (admin.html) แบบเรียลไทม์ผ่าน localStorage ครับ",img:"",date:"2026-12-31",pinned:true}
+  {id:"a1",title:"ยินดีต้อนรับสู่หน้าผู้ใช้ทั่วไป",body:"หน้านี้รับข้อมูลและธีมจากหน้าแอดมินผ่านฐานข้อมูลกลาง Cloud Firestore แบบเรียลไทม์ครับ",img:"",date:"2026-12-31",pinned:true}
 ];
 
 const $=id=>document.getElementById(id);
@@ -274,10 +274,27 @@ $("searchInput").addEventListener("input",()=>{state.q=$("searchInput").value;lo
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest(".overlay").classList.remove("open")));
 document.querySelectorAll(".overlay").forEach(ov=>ov.addEventListener("click",e=>{if(e.target===ov&&ov.id!=="confirmOverlay")ov.classList.remove("open");}));
 
-/* Live sync when admin.html saves */
+/* Local same-browser updates + shared Cloud Firestore live sync. */
 window.addEventListener("storage",e=>{
-  if(e.key===DB_KEY){db=loadDB(true);scheduleRender();if(currentRoute()==="profile")renderProfileView();if(currentRoute()==="announcements")renderAnn();if($("detailOverlay").classList.contains("open"))renderDetailModal();toast("อัปเดตการตั้งค่าจากแอดมินแล้ว");}
+  if(e.key===DB_KEY){db=loadDB(true);scheduleRender();if(currentRoute()==="profile")renderProfileView();if(currentRoute()==="announcements")renderAnn();if($("detailOverlay").classList.contains("open"))renderDetailModal();}
   if(e.key===PROFILE_KEY){profile=loadProfile();renderHeader();}
+});
+window.FHCloud.ready.then(async user=>{
+  if(!user){location.replace('index.html');return;}
+  try{
+    const remote=await window.FHCloud.readSiteData();
+    if(remote && Array.isArray(remote.items)){
+      db={...defaultDB(),...remote,settings:{...DEFAULT_SETTINGS,...(remote.settings||{})}};
+      dbCache=db;localStorage.setItem(DB_KEY,JSON.stringify(db));scheduleRender();
+    }
+    window.FHCloud.watchSiteData(remote=>{
+      if(!remote || !Array.isArray(remote.items))return;
+      db={...defaultDB(),...remote,settings:{...DEFAULT_SETTINGS,...(remote.settings||{})}};
+      dbCache=db;localStorage.setItem(DB_KEY,JSON.stringify(db));
+      scheduleRender();if(currentRoute()==="profile")renderProfileView();if(currentRoute()==="announcements")renderAnn();
+      if($("detailOverlay").classList.contains("open"))renderDetailModal();
+    },err=>console.error('[Figura Hub] Cloud listener:',err));
+  }catch(err){console.error('[Figura Hub] Cloud read failed:',err);toast('โหลดข้อมูล Cloud ไม่สำเร็จ: '+(err.message||''));}
 });
 
 let toastTimer;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);}

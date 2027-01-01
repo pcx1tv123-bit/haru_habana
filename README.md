@@ -1,20 +1,52 @@
-# Figura Hub — แยกไฟล์
+# Figura Hub — Firebase Cloud Sync
 
-## โครงสร้าง
-- `login.html` + `login.css` + `login.js`
-- `general.html` + `general.css` + `general.js`
-- `admin.html` + `admin.css` + `admin.js`
-- `security.js` ใช้ร่วมกันทุกหน้า (จำกัดการส่งฟอร์มถี่และบันทึกคำเตือนคีย์ลัด DevTools)
+โปรเจกต์นี้เชื่อมหน้า Admin และหน้าเว็บไซต์ทั่วไปเข้ากับ Firebase Authentication (Google) และ Cloud Firestore เพื่อให้การตั้งค่าจาก Admin แสดงตรงกันทุกเครื่อง/ทุก Browser Profile
 
-## เปิดใช้งาน
-วางไฟล์ทั้งหมดไว้ในโฟลเดอร์เดียวกัน แล้วเปิดผ่านเว็บเซิร์ฟเวอร์ (แนะนำ HTTPS) โดยเริ่มที่ `login.html`
-ไม่แนะนำให้เปิดด้วย `file://` เพราะการทำงานข้ามหน้า/ข้ามโดเมนและบริการออนไลน์มีข้อจำกัด
+## ไฟล์ที่เพิ่ม
+- `firebase-bridge.js` — ตั้งค่า Firebase, Google Authentication และฟังก์ชันอ่าน/เขียน/ติดตามข้อมูล Cloud Firestore
+- `firestore.rules` — กฎความปลอดภัย: ทุกคนอ่านข้อมูลเว็บไซต์ได้ แต่เขียนได้เฉพาะบัญชี Admin ที่ระบุ
 
-## ข้อจำกัดด้านความปลอดภัยที่ต้องทราบ
-1. F12 / DevTools / View Source ปิดกั้นไม่ได้อย่างน่าเชื่อถือบนทุกเบราว์เซอร์และทุกแพลตฟอร์ม ผู้ใช้ยังสามารถดู JavaScript/CSS ที่ส่งไปยังเครื่องได้เสมอ ไฟล์ `security.js` ทำได้เพียงตรวจคีย์ลัดบางแบบและเขียนคำเตือนใน Console ไม่ได้แจ้งเตือนแอดมินจากระยะไกล
-2. การกรอกอีเมลอย่างเดียวไม่ใช่การยืนยันตัวตน และข้อมูลใน `localStorage` ไม่ใช่ฐานข้อมูลกลาง ไม่ปลอดภัยสำหรับรหัสผ่าน/อีเมลแอดมิน/สิทธิ์ Admin
-3. การแชร์ข้อมูลระหว่างอีเมล คนละเครื่อง หรือคนละเบราว์เซอร์ ต้องมี backend กลาง เช่น Firebase Authentication + Cloud Firestore (หรือ API) พร้อม Security Rules ที่ตรวจ `request.auth.uid` และ custom claims สำหรับ Admin การเก็บ Admin email/รหัสผ่านไว้ใน HTML/JS หรือ Firebase config แบบลับไม่ปลอดภัย
-4. ไฟล์ที่ส่งมารอบนี้ไม่มี Firebase project config, Authentication setup, Firestore rules หรือ backend endpoint จึงยังเชื่อมฐานข้อมูลออนไลน์จริงและรับประกันการซิงก์ทุกบัญชีไม่ได้ การใส่ค่าเดาสุ่มจะทำให้ข้อมูลสูญหายหรือเปิดช่องโหว่
-5. ก่อนเผยแพร่จริง ต้องย้ายการตรวจสิทธิ์ Admin, rate limit, การเขียนข้อมูล และการตรวจข้อมูลไปไว้ฝั่ง server/Cloud Functions; เปิด App Check และตั้งค่า Firestore Rules แบบ deny-by-default
+## ตั้งค่า Firebase (ทำครั้งเดียว)
 
-ไฟล์ HTML/ CSS/ JS ถูกแยกออกจากกันโดยคงตรรกะเดิมเป็นหลัก ยังไม่ได้เปลี่ยนระบบ login เป็น Google OAuth เพราะต้องตั้งค่า Firebase Authentication และ authorized domains ก่อน
+### 1. เปิด Google Authentication
+1. เข้า https://console.firebase.google.com/ แล้วเลือกโปรเจกต์ `figura-hub`
+2. เปิด **Build → Authentication → Get started**
+3. เข้า **Sign-in method** (หรือ **Sign-in providers**) แล้วเปิด **Google**
+4. เลือกอีเมล Support ของโปรเจกต์ แล้วบันทึก
+5. เข้า **Authentication → Settings → Authorized domains** แล้วเพิ่มโดเมนเว็บไซต์ที่ใช้จริง เช่น `pcx1tv123-bit.github.io` (ใส่เฉพาะ hostname ไม่ต้องใส่ https หรือ path) และเพิ่ม `localhost` หากทดสอบในเครื่อง
+
+### 2. เปิด Cloud Firestore
+1. เข้า **Build → Firestore Database**
+2. กด **Create database**
+3. เลือก Production mode
+4. เลือก Region ที่ต้องการ (แนะนำเลือกใกล้ผู้ใช้ เช่น Singapore หากมีให้เลือก)
+5. เมื่อสร้างเสร็จ เปิดแท็บ **Rules**
+6. คัดลอกเนื้อหาไฟล์ `firestore.rules` ไปแทนที่ Rules เดิม แล้วกด **Publish**
+
+กฎนี้อนุญาตให้อ่านเอกสารเว็บไซต์ `siteData/public` ได้ แต่อนุญาตให้เขียนได้เฉพาะ Google Account `pcx1tv@gmail.com` ที่ผ่านการยืนยันอีเมลแล้ว หากต้องการเปลี่ยน Admin ให้แก้อีเมลในทั้ง `firestore.rules` และ `firebase-bridge.js` ให้ตรงกัน
+
+## วิธีใช้งาน
+1. อัปโหลดไฟล์ทั้งหมดใน ZIP ไปไว้ในโฟลเดอร์เดียวกันบน GitHub Pages/เว็บโฮสต์เดิม
+2. เปิดหน้า `index.html`
+3. กด **เข้าสู่ระบบด้วย Google**
+4. บัญชี `pcx1tv@gmail.com` จะเข้า `admin.html`; บัญชี Google อื่นจะเข้า `general.html`
+5. ตั้งค่าจากหน้า Admin แล้วกดบันทึก หน้าเว็บไซต์ทั่วไปจะรับค่าจาก Firestore แบบเรียลไทม์ ไม่ต้องใช้ Google Account เดียวกันและไม่ต้องเปิด Browser Profile เดียวกัน
+
+## ข้อมูลที่ซิงก์
+- ชื่อเว็บ, tagline, โลโก้/favicon, แบนเนอร์
+- ธีมและสี
+- ข้อความหน้าแรก/ท้ายเว็บ
+- หมวดหมู่
+- รายการดาวน์โหลดและข้อมูลประกอบ
+- ประกาศ
+- ข้อมูลคีย์และสถิติที่อยู่ในฐานข้อมูลเว็บเดิม
+
+ข้อมูลโปรไฟล์ส่วนบุคคลและรายการโปรดของผู้ใช้ยังคงแยกตามผู้ใช้/เบราว์เซอร์ ไม่ได้ถูกนำไปรวมเป็นข้อมูลสาธารณะของเว็บไซต์
+
+## ข้อควรทราบ
+- Firebase Web Config และ API Key เป็นค่าระบุโปรเจกต์ฝั่งเว็บ ไม่ใช่รหัสผ่าน Admin; ความปลอดภัยของข้อมูลบังคับใช้ด้วย Firestore Rules
+- Firestore จำกัดขนาดเอกสาร 1 MiB; โค้ดนี้กำหนดเพดาน payload ประมาณ 900 KB เพื่อเหลือพื้นที่ metadata หากรูปภาพทำให้ข้อมูลเกิน จะมีข้อความแจ้งให้ลดขนาดรูป
+- ต้องเปิดใช้งาน Google Authentication และ Firestore ก่อน เว็บจึงจะซิงก์ได้จริง
+- หากเห็น `permission-denied` ให้ตรวจสอบว่าเผยแพร่ Rules แล้ว และเข้าสู่ระบบด้วยบัญชี Admin ที่ระบุ
+- หากเห็น `auth/unauthorized-domain` ให้เพิ่ม hostname เว็บไซต์ใน Authorized domains
+- ใช้งานผ่าน HTTPS/เว็บโฮสต์ ไม่ควรเปิดไฟล์ด้วย `file://`

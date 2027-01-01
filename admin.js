@@ -139,7 +139,13 @@ function loadDB(){
   dbCache=defaultDB();return dbCache;
 }
 let db=loadDB();
-function save(){dbCache=db;localStorage.setItem(DB_KEY,JSON.stringify(db));}
+function save(){
+  dbCache=db;
+  localStorage.setItem(DB_KEY,JSON.stringify(db));
+  if(window.FHCloud && window.FHCloud.isAdmin(window.FHCloud.getUser())){
+    window.FHCloud.writeSiteData(db).catch(err=>{console.error('[Figura Hub] Cloud save failed:',err);toast('บันทึกในเครื่องแล้ว แต่ซิงก์ Cloud ไม่สำเร็จ: '+(err.message||''));});
+  }
+}
 
 function loadProfile(){
   try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY));if(p)return{id:"admin-local",name:"แอดมิน",email:"",avatar:"👑",photo:"",favorites:[],...p};}catch(_){}
@@ -584,6 +590,27 @@ try{const u=JSON.parse(localStorage.getItem(UI_KEY));if(u){state.cat=u.cat||"all
 processSchedules();
 scheduleRender();
 updateThaiClock();
+// Load the shared Cloud Firestore document before accepting remote updates.
+window.FHCloud.ready.then(async user=>{
+  if(!user){ location.replace('index.html'); return; }
+  if(!window.FHCloud.isAdmin(user)){ alert('บัญชี Google นี้ไม่มีสิทธิ์เข้าใช้งาน Admin'); location.replace('general.html'); return; }
+  try{
+    const remote=await window.FHCloud.readSiteData();
+    if(remote && Array.isArray(remote.items)){
+      db={...defaultDB(),...remote,settings:{...DEFAULT_SETTINGS,...(remote.settings||{})}};
+      dbCache=db; localStorage.setItem(DB_KEY,JSON.stringify(db));
+    }else{
+      await window.FHCloud.writeSiteData(db);
+    }
+    scheduleRender(); renderRoute();
+    window.FHCloud.watchSiteData(remote=>{
+      if(!remote || !Array.isArray(remote.items))return;
+      db={...defaultDB(),...remote,settings:{...DEFAULT_SETTINGS,...(remote.settings||{})}};
+      dbCache=db; localStorage.setItem(DB_KEY,JSON.stringify(db));
+      scheduleRender(); if(currentRoute()==='settings')renderSettingsPage(); if(currentRoute()==='admin')renderAdminView();
+    },err=>console.error('[Figura Hub] Cloud listener:',err));
+  }catch(err){console.error(err);toast('เชื่อมต่อ Cloud ไม่สำเร็จ: '+(err.message||''));}
+});
 setInterval(()=>{
   updateThaiClock();
   processSchedules();
