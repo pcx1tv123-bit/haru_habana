@@ -1,16 +1,21 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e77b98">
 <link id="siteFavicon" rel="icon" href="">
-<title>เข้าสู่ระบบ — Figura Hub</title>
+<title>Figura Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="login.css">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<div id="appRoot">
 <div class="login-card">
 
   
@@ -37,12 +42,694 @@
 </div>
 
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-bridge.js"></script>
-<script src="security.js"></script>
+
+
+
+
+
+
+</div>
+<template id="tpl-login">
+<div class="login-card">
+
+  
+
+  <div class="time-tag" id="thaiTimeTag" title="เวลาประเทศไทย (Asia/Bangkok)">
+    <span class="time-dot"></span>
+    <span id="thaiTimeText">กำลังโหลดเวลาไทย...</span>
+  </div>
+
+  <div class="head">
+    <div class="logo" id="logoBox">🧩<span class="badge">↓</span></div>
+    <div>
+      <h1 id="brandTitle">Figura Hub</h1>
+      <div class="sub">เข้าสู่ระบบด้วยอีเมลเพื่อแยกเส้นทางอัตโนมัติ</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <button type="button" class="btn" id="googleLoginBtn">เข้าสู่ระบบด้วย Google</button>
+    <p id="loginStatus" class="hint" role="status">ใช้บัญชี Google ของคุณเพื่อเข้าสู่ Figura Hub ระบบจะตรวจสอบสิทธิ์ Admin อัตโนมัติ</p>
+  </div>
+
+  <div class="recent" id="recentBox"></div>
+</div>
+
+
+
+
+
+
+
+
+</template>
+<template id="tpl-general">
+
+<header class="site">
+
+  
+
+
+  <div class="container bar">
+    <a class="brand-group" href="#/home">
+      <span class="site-logo" id="siteLogoBox">🧩<span class="logo-dl-badge">↓</span></span>
+      <span class="brand"><span id="brandName">Figura Hub</span><small id="brandSub">Add-on · Pack · Figura · Map · Skin</small></span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#/home" data-route="home">หน้าหลัก</a>
+      <a href="#/catalog" data-route="catalog">คลังดาวน์โหลด</a>
+      <a href="#/announcements" data-route="announcements">ประกาศ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-outline btn-sm" href="index.html">หน้าเข้าสู่ระบบ</a>
+      <a class="prof-pill" href="#/profile" title="โปรไฟล์ของฉัน">
+        <span class="prof-avatar" id="profAvatar">🐧</span>
+        <span id="profNameLabel">ผู้ใช้งาน</span>
+        <span class="fav-count" id="favCount"></span>
+        <span class="notify-dot" id="reportNotifyDot"></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="page-wrapper">
+  <div class="container">
+
+    <!-- Home -->
+    <section class="view" data-view="home">
+      <section class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-meta-row">
+            <span class="hero-tag" id="heroTagText">ศูนย์รวมของแจก Minecraft สำหรับชุมชน</span>
+            <span class="thai-clock-tag" id="thaiClockTag" title="เวลาประเทศไทย (Asia/Bangkok)">
+              <span class="thai-clock-dot"></span>
+              <span id="thaiClockText">กำลังโหลดเวลาไทย...</span>
+            </span>
+          </div>
+          <h1 id="heroTitle">รวม Add-on, Pack, Figura, Map และสกิน</h1>
+          <p id="heroDesc">เว็บรวมลิงก์ดาวน์โหลดสิ่งของแต่งเกม แบ่งตามหมวดหมู่ชัดเจน ค้นหาง่าย และเปิดดูรายละเอียดพร้อมรูปภาพก่อนดาวน์โหลดได้ในที่เดียว</p>
+          <div class="hero-actions">
+            <a class="btn btn-dark" href="#/catalog">📂 เข้าสู่คลังดาวน์โหลด</a>
+            <a class="btn btn-outline" style="background:#fff;border-color:#fff;color:#2f3136" href="#/announcements">📣 ดูประกาศล่าสุด</a>
+          </div>
+        </div>
+        <div class="hero-art" id="heroArt"><span class="hero-emoji">🧩</span></div>
+      </section>
+
+      <div class="home-grid">
+        <div>
+          <div class="sec-title"><span>รายการเด่น &gt;</span><a href="#/catalog">ดูทั้งหมด</a></div>
+          <div class="scene-grid" id="featuredGrid"></div>
+          <a class="btn btn-outline" style="width:100%" href="#/catalog">ดูทั้งหมดในคลัง</a>
+        </div>
+        <div>
+          <div class="sec-title"><span>หมวดหมู่</span></div>
+          <div class="pill-stack" id="homeCatPills"></div>
+        </div>
+        <div>
+          <div class="sec-title"><span>อัปเดตล่าสุด</span><a href="#/profile">จัดการบันทึก</a></div>
+          <div class="right-split">
+            <div class="fav-mini-col" id="homeFavCol"></div>
+            <div class="list-stack" id="homeRecList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog -->
+    <section class="view" data-view="catalog">
+      <div class="cat-toolbar">
+        <div class="search-pill">🔎 <input type="text" id="searchInput" placeholder="ค้นหา Add-on, Resource Pack, Figura, Map หรือ Skin…"></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="sec-title"><span id="catTitle">คลังดาวน์โหลด</span><span style="font-size:13px;font-weight:400;color:var(--muted)" id="resultCount"></span></div>
+      <div class="grid" id="cardGrid"></div>
+      <div class="empty" id="emptyState" style="display:none">ไม่พบรายการที่ตรงกับคำค้นหา หรือยังไม่มีรายการในหมวดนี้</div>
+    </section>
+
+    <!-- Announcements -->
+    <section class="view" data-view="announcements">
+      <div class="sec-title"><span id="annTitle">ประกาศข่าวสาร</span></div>
+      <div class="ann-list" id="annList"></div>
+      <div class="empty" id="annEmpty" style="display:none">ยังไม่มีประกาศในตอนนี้</div>
+    </section>
+
+    <!-- Profile -->
+    <section class="view" data-view="profile">
+      <div class="panel">
+        <div class="sec-title"><span>👤 โปรไฟล์ของฉัน</span></div>
+        <div class="pf-grid">
+          <div>
+            <div class="pf-preview" id="pfPreview">🐧</div>
+            <input type="file" id="pfFile" accept="image/*" style="width:100%;font-size:12px;margin-bottom:8px">
+            <button type="button" class="btn btn-soft btn-sm" id="pfClearImg" style="width:100%">ลบรูป (ใช้อิโมจิ)</button>
+            <div class="avatar-pick" id="avatarPick"></div>
+          </div>
+          <div>
+            <div class="field-row">
+              <div class="field"><label for="p_name">ชื่อเล่นที่แสดง</label><input type="text" id="p_name" maxlength="24" placeholder="เช่น นัต"></div>
+              <div class="field"><label for="p_email">อีเมล / ป้ายกำกับ (ไม่บังคับ)</label><input type="email" id="p_email" placeholder="user@example.com"></div>
+            </div>
+            <div class="field"><label for="p_imgUrl">หรือลิงก์รูปโปรไฟล์ (ไม่บังคับ)</label><input type="url" id="p_imgUrl" placeholder="https://…"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap" id="profStats"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-grid">
+        <div class="panel">
+          <div class="sec-title"><span>❤️ รายการที่บันทึกไว้ (<span id="favNum">0</span>)</span><button class="btn btn-soft btn-sm" id="favClear">ล้างทั้งหมด</button></div>
+          <div class="prof-list" id="profList"></div>
+        </div>
+        <div class="panel">
+          <div class="sec-title"><span>⬇️ ประวัติการดาวน์โหลด</span></div>
+          <div class="prof-list" id="profDownloads"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-title"><span>💬 บันทึกการแจ้งปัญหา &amp; ข้อความตอบกลับจากแอดมิน</span></div>
+        <div class="prof-list" id="profReports"></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site">
+  <div class="container foot">
+    <span><b id="footBrand">Figura Hub</b> — ศูนย์รวม Add-on, Resource Pack, Figura, Map &amp; Skin</span>
+    <span>© 2026 · <span id="footNote">เชื่อมต่อการตั้งค่ากับหน้าแอดมินอัตโนมัติ</span></span>
+  </div>
+</footer>
+
+<!-- Custom Confirm Modal -->
+<div class="overlay top-layer" id="confirmOverlay">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><h3 id="confirmTitle">ยืนยันการทำรายการ</h3><button class="modal-x" id="confirmCloseX">✕</button></div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:14.5px;color:var(--ink)"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="confirmCancelBtn">ยกเลิก</button>
+        <button type="button" class="btn btn-pink" id="confirmOkBtn">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="detailTitle">รายละเอียดรายการ</h3><button class="modal-x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="detail-gallery-main" id="detailMainMedia"></div>
+      <div class="detail-thumbs" id="detailThumbs"></div>
+      <div class="detail-badges" id="detailBadges"></div>
+      <div class="detail-desc" id="detailDesc"></div>
+      <div class="modal-actions" style="justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-soft" id="detailFavBtn">🤍 บันทึกไว้</button>
+          <button type="button" class="btn btn-outline" id="detailReportBtn">⚠️ แจ้งปัญหา</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap" id="detailActionBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div class="overlay" id="reportOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>⚠️ แจ้งปัญหา Add-on / รายการ</h3><button class="modal-x" data-close>✕</button></div>
+    <form id="reportForm">
+      <div class="field"><label>รายการที่พบปัญหา</label><input type="text" id="r_itemTitle" readonly style="background:var(--bg)"></div>
+      <div class="field"><label for="r_message">รายละเอียดปัญหา *</label><textarea id="r_message" required placeholder="เช่น ลิงก์เสีย, เข้าเกมแล้วเด้ง, เท็กซ์เจอร์ไม่ขึ้น"></textarea></div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>ยกเลิก</button><button type="submit" class="btn btn-pink">ส่งแจ้งปัญหา</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Key Modal -->
+<div class="overlay" id="keyOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>🗝️ ใส่คีย์เพื่อดาวน์โหลด</h3><button class="modal-x" data-close>✕</button></div>
+    <form id="keyForm">
+      <div class="field"><label id="keyItemLabel" for="keyInput">รายการ</label><input type="text" id="keyInput" autocomplete="off"><div style="font-size:12px;color:var(--muted);margin-top:4px" id="keyHintText"></div></div>
+      <div class="err-box" id="keyErr">❌ คีย์ไม่ถูกต้อง</div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>ยกเลิก</button><button type="submit" class="btn btn-pink">ตรวจสอบ</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+
+
+
+
+
+
+</template>
+<template id="tpl-admin">
+
+<header class="site">
+
+   
+  
+  <div class="container bar">
+    <a class="brand-group" href="#/admin">
+      <span class="site-logo" id="siteLogoBox">🧩<span class="logo-dl-badge">↓</span></span>
+      <span class="brand"><span id="brandName">Figura Hub</span><small id="brandSub">Add-on · Pack · Figura · Map · Skin</small></span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#/home" data-route="home">หน้ารวม</a>
+      <a href="#/catalog" data-route="catalog">คลังดาวน์โหลด</a>
+      <a href="#/announcements" data-route="announcements">ประกาศ</a>
+      <a href="#/admin" data-route="admin">แอดมิน</a>
+    </nav>
+
+    <div class="header-actions">
+      <span class="badge-admin admin-only">โหมดแอดมินเปิดอยู่</span>
+      <a class="btn btn-outline btn-sm" href="index.html">กลับหน้าเข้าสู่ระบบ</a>
+      <a class="prof-pill" href="#/profile" title="โปรไฟล์ของฉัน">
+        <span class="prof-avatar" id="profAvatar">👑</span>
+        <span id="profNameLabel">แอดมิน</span>
+        <span class="fav-count" id="favCount"></span>
+        <span class="notify-dot" id="reportNotifyDot"></span>
+      </a>
+    </div>
+
+    
+  </div>
+</header>
+
+<main class="page-wrapper">
+  <div class="container">
+
+    <!-- Admin (Default First View — No Login Required) -->
+    <section class="view" data-view="admin">
+      <div id="adminDash">
+        <div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-pink btn-sm" id="addBtn2">＋ เพิ่มรายการ</button>
+          <button class="btn btn-dark btn-sm" id="annAddBtn2">＋ ประกาศใหม่</button>
+          <a class="btn btn-outline btn-sm" href="#/settings">⚙️ หน้าตั้งค่าเว็บเต็มจอ</a>
+          <button class="btn btn-soft btn-sm" id="openHistoryDialogBtn">📜 ประวัติคีย์ &amp; ยอดดาวน์โหลด</button>
+          <button class="btn btn-outline btn-sm" id="exportBtn">📤 ส่งออก JSON</button>
+          <button class="btn btn-outline btn-sm" id="importBtn">📥 นำเข้า JSON</button>
+          <input type="file" id="fileInput" accept=".json,application/json" hidden>
+          <span style="margin-left:auto;font-size:12px;color:var(--muted)" id="adminActiveEmailLabel">เปิดใช้งานโซน Admin ทันที (ไม่ต้อง Login)</span>
+        </div>
+
+        <!-- Scheduled Release / Cool Down Queue -->
+        <div class="panel">
+          <div class="sec-title">
+            <span>⏱️ คิวตั้งเวลาลง Add-on &amp; นับ Cool Down</span>
+            <span class="badge-sched" id="schedQueueCount">0 รายการรอลง</span>
+          </div>
+          <div id="adminScheduleQueue"></div>
+        </div>
+
+        <div class="panel">
+          <div class="sec-title"><span>🛠️ แจ้งปัญหา Add-on / รายการจากผู้ใช้</span><span class="badge-admin" id="adminReportCount">0 รายการ</span></div>
+          <div class="prof-list" id="adminReportList"></div>
+        </div>
+
+        <div class="m-grid">
+          <section class="panel">
+            <div class="sec-title"><span>จัดการรายการดาวน์โหลด</span><span style="font-size:12.5px;color:var(--muted)" id="manageCount"></span></div>
+            <div id="manageItems"></div>
+          </section>
+          <section class="panel">
+            <div class="sec-title"><span>จัดการประกาศ</span></div>
+            <div id="manageAnns"></div>
+          </section>
+        </div>
+
+        <div class="m-grid">
+          <section class="panel">
+            <div class="sec-title"><span>🗝️ คีย์สำหรับรายการล็อก</span></div>
+            <div id="keyList"></div>
+            <div class="key-add">
+              <input type="text" id="newKey" placeholder="คีย์ใหม่ เช่น VIP-001">
+              <input type="text" id="newKeyNote" placeholder="คำอธิบาย เช่น สำหรับลูกค้าคนที่ 1">
+              <button type="button" class="btn btn-dark btn-sm" id="keyAddBtn">＋ เพิ่มคีย์</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="sec-title"><span>🧾 ประวัติการใช้คีย์ล่าสุด</span><button class="btn btn-soft btn-sm" id="openHistoryDialogBtn2">ดูทั้งหมด</button></div>
+            <div id="adminActivitySummary"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Home -->
+    <section class="view" data-view="home">
+      <section class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-meta-row">
+            <span class="hero-tag" id="heroTagText">ศูนย์รวมของแจก Minecraft สำหรับชุมชน</span>
+            <span class="thai-clock-tag" id="thaiClockTag" title="เวลาประเทศไทย (Asia/Bangkok)">
+              <span class="thai-clock-dot"></span>
+              <span id="thaiClockText">กำลังโหลดเวลาไทย...</span>
+            </span>
+          </div>
+          <h1 id="heroTitle">รวม Add-on, Pack, Figura, Map และสกิน</h1>
+          <p id="heroDesc">เว็บรวมลิงก์ดาวน์โหลดสิ่งของแต่งเกม แบ่งตามหมวดหมู่ชัดเจน ค้นหาง่าย และเปิดดูรายละเอียดพร้อมรูปภาพก่อนดาวน์โหลดได้ในที่เดียว</p>
+          <div class="hero-actions">
+            <a class="btn btn-dark" href="#/catalog">📂 เข้าสู่คลังดาวน์โหลด</a>
+            <a class="btn btn-outline" style="background:#fff;border-color:#fff;color:#2f3136" href="#/announcements">📣 ดูประกาศล่าสุด</a>
+          </div>
+        </div>
+        <div class="hero-art" id="heroArt"><span class="hero-emoji">🧩</span></div>
+      </section>
+
+      <div class="home-grid">
+        <div>
+          <div class="sec-title"><span>รายการเด่น &gt;</span><a href="#/catalog">ดูทั้งหมด</a></div>
+          <div class="scene-grid" id="featuredGrid"></div>
+          <a class="btn btn-outline" style="width:100%" href="#/catalog">ดูทั้งหมดในคลัง</a>
+        </div>
+        <div>
+          <div class="sec-title"><span>หมวดหมู่</span></div>
+          <div class="pill-stack" id="homeCatPills"></div>
+        </div>
+        <div>
+          <div class="sec-title"><span>อัปเดตล่าสุด</span><a href="#/profile">จัดการบันทึก</a></div>
+          <div class="right-split">
+            <div class="fav-mini-col" id="homeFavCol"></div>
+            <div class="list-stack" id="homeRecList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog -->
+    <section class="view" data-view="catalog">
+      <div class="cat-toolbar">
+        <div class="search-pill">🔎 <input type="text" id="searchInput" placeholder="ค้นหา Add-on, Resource Pack, Figura, Map หรือ Skin…"></div>
+        <button class="btn btn-pink btn-sm admin-only" id="addBtn">＋ เพิ่มรายการ</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="sec-title"><span id="catTitle">คลังดาวน์โหลด</span><span style="font-size:13px;font-weight:400;color:var(--muted)" id="resultCount"></span></div>
+      <div class="grid" id="cardGrid"></div>
+      <div class="empty" id="emptyState" style="display:none">ไม่พบรายการที่ตรงกับคำค้นหา หรือยังไม่มีรายการในหมวดนี้</div>
+    </section>
+
+    <!-- Announcements -->
+    <section class="view" data-view="announcements">
+      <div class="sec-title">
+        <span id="annTitle">ประกาศข่าวสาร</span>
+        <button class="btn btn-pink btn-sm admin-only" id="annAddBtn">＋ ประกาศใหม่</button>
+      </div>
+      <div class="ann-list" id="annList"></div>
+      <div class="empty" id="annEmpty" style="display:none">ยังไม่มีประกาศในตอนนี้</div>
+    </section>
+
+    <!-- Profile -->
+    <section class="view" data-view="profile">
+      <div class="panel">
+        <div class="sec-title"><span>👤 โปรไฟล์ของฉัน</span></div>
+        <div class="pf-grid">
+          <div>
+            <div class="pf-preview" id="pfPreview">👑</div>
+            <input type="file" id="pfFile" accept="image/*" style="width:100%;font-size:12px;margin-bottom:8px">
+            <button type="button" class="btn btn-soft btn-sm" id="pfClearImg" style="width:100%">ลบรูป (ใช้อิโมจิ)</button>
+            <div class="avatar-pick" id="avatarPick"></div>
+          </div>
+          <div>
+            <div class="field-row">
+              <div class="field"><label for="p_name">ชื่อเล่นที่แสดง</label><input type="text" id="p_name" maxlength="24" placeholder="เช่น นัต"></div>
+              <div class="field"><label for="p_email">ป้ายกำกับ/อีเมล (ไม่บังคับ)</label><input type="email" id="p_email" placeholder="admin@figurahub.local"></div>
+            </div>
+            <div class="field"><label for="p_imgUrl">หรือลิงก์รูปโปรไฟล์ (ไม่บังคับ)</label><input type="url" id="p_imgUrl" placeholder="https://…"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap" id="profStats"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-grid">
+        <div class="panel">
+          <div class="sec-title"><span>❤️ รายการที่บันทึกไว้ (<span id="favNum">0</span>)</span><button class="btn btn-soft btn-sm" id="favClear">ล้างทั้งหมด</button></div>
+          <div class="prof-list" id="profList"></div>
+        </div>
+        <div class="panel">
+          <div class="sec-title"><span>⬇️ ประวัติการดาวน์โหลด</span></div>
+          <div class="prof-list" id="profDownloads"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-title"><span>💬 บันทึกการแจ้งปัญหา &amp; ข้อความตอบกลับจากแอดมิน</span></div>
+        <div class="prof-list" id="profReports"></div>
+      </div>
+    </section>
+
+    <!-- Full-Page Admin Settings -->
+    <section class="view" data-view="settings">
+      <div class="panel">
+        <div class="sec-title">
+          <span>⚙️ ตั้งค่าเว็บไซต์ทั้งหมด (เปิดใช้งานทันที)</span>
+          <a class="btn btn-outline btn-sm" href="#/admin">← กลับหน้าแอดมิน</a>
+        </div>
+
+        <form id="settingsPageForm">
+          <div class="set-group">
+            <h4>🏷️ ชื่อ โลโก้ และไอคอนเว็บ (เชื่อมกันอัตโนมัติ + ตราดาวน์โหลด)</h4>
+            <div class="field-row">
+              <div class="field"><label for="s_siteName">ชื่อเว็บ</label><input type="text" id="s_siteName"></div>
+              <div class="field"><label for="s_tagline">ข้อความใต้ชื่อเว็บ</label><input type="text" id="s_tagline"></div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>โลโก้ &amp; ไอคอนเว็บ (Favicon)</label>
+                <div class="file-row"><input type="file" id="s_favFile" accept="image/*"><input type="url" id="s_favUrl" placeholder="ลิงก์โลโก้/ไอคอน…"></div>
+                <div class="img-preview" id="s_favPreview"></div>
+              </div>
+              <div class="field">
+                <label>รูปแบนเนอร์ฮีโร่</label>
+                <div class="file-row"><input type="file" id="s_heroFile" accept="image/*"><input type="url" id="s_heroUrl" placeholder="ลิงก์รูปฮีโร่…"></div>
+                <div class="img-preview" id="s_heroPreview"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <h4>🎨 สีธีมของเว็บไซต์</h4>
+            <div class="field-row-3">
+              <div class="field"><label for="s_theme">โหมดพื้นหลัง</label><select id="s_theme"><option value="light">สว่าง</option><option value="dark">มืด (Dark Mode)</option></select></div>
+              <div class="field"><label for="s_colorMain">สีหลัก (Primary)</label><input type="color" id="s_colorMain" value="#df6b84"></div>
+              <div class="field"><label for="s_colorSoft">สีรอง (Highlight)</label><input type="color" id="s_colorSoft" value="#ec8ea2"></div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <h4>📂 จัดการหมวดหมู่ (เพิ่ม / ลบได้เอง)</h4>
+            <div id="catManagerList"></div>
+            <div class="key-add" style="margin-top:12px">
+              <input type="text" id="newCatId" placeholder="รหัสภาษาอังกฤษ เช่น shader">
+              <input type="text" id="newCatLabel" placeholder="ชื่อหมวดหมู่ เช่น Shader">
+              <input type="text" id="newCatEmoji" placeholder="ไอคอน เช่น ✨" style="max-width:110px">
+              <button type="button" class="btn btn-dark btn-sm" id="addCatBtn">＋ เพิ่มหมวดหมู่</button>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <h4>🖋️ ข้อความหน้าแรกและท้ายเว็บ</h4>
+            <div class="field"><label for="s_heroTag">ป้ายด้านบนสุด</label><input type="text" id="s_heroTag"></div>
+            <div class="field-row">
+              <div class="field"><label for="s_heroT1">หัวข้อบรรทัดที่ 1</label><input type="text" id="s_heroT1"></div>
+              <div class="field"><label for="s_heroT2">หัวข้อบรรทัดที่ 2</label><input type="text" id="s_heroT2"></div>
+            </div>
+            <div class="field"><label for="s_heroLead">คำอธิบายใต้หัวข้อ</label><textarea id="s_heroLead"></textarea></div>
+            <div class="field-row">
+              <div class="field"><label for="s_catTitle">หัวข้อคลังดาวน์โหลด</label><input type="text" id="s_catTitle"></div>
+              <div class="field"><label for="s_annTitle">หัวข้อประกาศ</label><input type="text" id="s_annTitle"></div>
+            </div>
+            <div class="field"><label for="s_footNote">ข้อความลิขสิทธิ์/ท้ายเว็บ</label><input type="text" id="s_footNote"></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" id="settingsReset">คืนค่าเริ่มต้น</button>
+            <button type="submit" class="btn btn-pink">💾 บันทึกการตั้งค่าทั้งหมด</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site">
+  <div class="container foot">
+    <span><b id="footBrand">Figura Hub</b> — ศูนย์รวม Add-on, Resource Pack, Figura, Map &amp; Skin</span>
+    <span>© 2026 · <span id="footNote">โหมดแอดมินเปิดอัตโนมัติ (ไม่ต้อง Login)</span></span>
+  </div>
+</footer>
+
+<!-- Custom Confirm Modal -->
+<div class="overlay top-layer" id="confirmOverlay">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><h3 id="confirmTitle">ยืนยันการทำรายการ</h3><button class="modal-x" id="confirmCloseX">✕</button></div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:14.5px;color:var(--ink)"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="confirmCancelBtn">ยกเลิก</button>
+        <button type="button" class="btn btn-pink" id="confirmOkBtn">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="detailTitle">รายละเอียดรายการ</h3><button class="modal-x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="detail-gallery-main" id="detailMainMedia"></div>
+      <div class="detail-thumbs" id="detailThumbs"></div>
+      <div class="detail-badges" id="detailBadges"></div>
+      <div class="detail-desc" id="detailDesc"></div>
+      <div class="modal-actions" style="justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-soft" id="detailFavBtn">🤍 บันทึกไว้</button>
+          <button type="button" class="btn btn-outline" id="detailReportBtn">⚠️ แจ้งปัญหา</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap" id="detailActionBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div class="overlay" id="reportOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>⚠️ แจ้งปัญหา Add-on / รายการ</h3><button class="modal-x" data-close>✕</button></div>
+    <form id="reportForm">
+      <div class="field"><label>รายการที่พบปัญหา</label><input type="text" id="r_itemTitle" readonly style="background:var(--bg)"></div>
+      <div class="field"><label for="r_message">รายละเอียดปัญหา *</label><textarea id="r_message" required placeholder="เช่น ลิงก์เสีย, เข้าเกมแล้วเด้ง, เท็กซ์เจอร์ไม่ขึ้น"></textarea></div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>ยกเลิก</button><button type="submit" class="btn btn-pink">ส่งแจ้งปัญหา</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Item Form Modal -->
+<div class="overlay" id="formOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="formTitle">เพิ่มรายการใหม่</h3><button class="modal-x" data-close>✕</button></div>
+    <form id="itemForm">
+      <input type="hidden" id="f_id">
+      <div class="field-row">
+        <div class="field"><label for="f_title">ชื่อรายการ *</label><input type="text" id="f_title" required></div>
+        <div class="field"><label for="f_cat">หมวดหมู่ *</label><select id="f_cat" required></select></div>
+      </div>
+      <label class="form-check"><input type="checkbox" id="f_locked"> ล็อกรายการนี้ด้วยคีย์เฉพาะ</label>
+      <div class="field" id="f_hintWrap" style="display:none"><label for="f_keyhint">ข้อความแจ้งคีย์</label><input type="text" id="f_keyhint"></div>
+
+      <!-- ตั้งเวลาลง Add-on & นับ Cool Down -->
+      <div class="sched-box">
+        <label class="form-check" style="background:var(--surface);margin:0">
+          <input type="checkbox" id="f_schedEnabled">
+          <span><b>⏱️ ตั้งเวลาลงรายการ (Scheduled Release &amp; Cool Down)</b> — นับถอยหลังรอจนถึงเวลาที่กำหนด</span>
+        </label>
+        <div id="f_schedWrap" style="display:none;flex-direction:column;gap:10px">
+          <div class="field-row">
+            <div class="field" style="margin:0">
+              <label for="f_publishAt">วันและเวลาที่จะลง (เวลาไทย +07:00)</label>
+              <input type="datetime-local" id="f_publishAt">
+            </div>
+            <div class="field" style="margin:0">
+              <label for="f_schedMode">โหมดระหว่างรอ Cool Down</label>
+              <select id="f_schedMode">
+                <option value="countdown_lock">แสดงการ์ด + นับ Cool Down (ยังไม่ให้โหลด)</option>
+                <option value="auto_announce">นับ Cool Down + สร้างประกาศอัตโนมัติเมื่อถึงเวลา</option>
+              </select>
+            </div>
+          </div>
+          <div class="sched-presets">
+            <button type="button" class="btn btn-soft btn-sm" data-sched-preset="00:00">🌙 เที่ยงคืน (00:00)</button>
+            <button type="button" class="btn btn-soft btn-sm" data-sched-preset="06:00">🌅 เช้า (06:00)</button>
+            <button type="button" class="btn btn-soft btn-sm" data-sched-preset="12:00">☀️ เที่ยง (12:00)</button>
+            <button type="button" class="btn btn-soft btn-sm" data-sched-preset="18:00">🌇 เย็น (18:00)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-sched-plus="3600">+1 ชม.</button>
+            <button type="button" class="btn btn-outline btn-sm" data-sched-plus="21600">+6 ชม.</button>
+          </div>
+          <div class="sched-countdown-live">
+            <span id="f_schedPreview">เลือกวันเวลาเพื่อดู Cool Down</span>
+            <button type="button" class="btn btn-dark btn-sm" id="f_publishNowBtn">ลงทันที</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field"><label for="f_desc">รายละเอียด</label><textarea id="f_desc"></textarea></div>
+      <div class="field">
+        <label>รูปภาพรายการ (ใส่ได้หลายรูป — กด ◀ ▶ เพื่อเรียงลำดับ)</label>
+        <div class="file-row">
+          <input type="file" id="f_files" accept="image/*" multiple>
+          <input type="url" id="f_imgUrlAdd" placeholder="หรือวางลิงก์รูป https://…">
+          <button type="button" class="btn btn-outline btn-sm" id="f_addUrlBtn">＋ เพิ่มลิงก์รูป</button>
+        </div>
+        <div class="gallery-edit-grid" id="f_galleryPreview"></div>
+      </div>
+      <div class="field"><label for="f_url">ลิงก์ดาวน์โหลด *</label><input type="url" id="f_url" required placeholder="https://…"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>ยกเลิก</button><button type="submit" class="btn btn-pink">บันทึกรายการ</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Announcement Modal -->
+<div class="overlay" id="annOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="annFormTitle">ประกาศใหม่</h3><button class="modal-x" data-close>✕</button></div>
+    <form id="annForm">
+      <input type="hidden" id="a_id">
+      <div class="field"><label for="a_title">หัวข้อประกาศ *</label><input type="text" id="a_title" required></div>
+      <div class="field"><label for="a_body">เนื้อหาประกาศ *</label><textarea id="a_body" required></textarea></div>
+      <div class="field"><label>รูปประกอบ (16:9)</label><div class="file-row"><input type="file" id="a_file" accept="image/*"><input type="url" id="a_img" placeholder="https://…"></div><div class="img-preview" id="a_preview"></div></div>
+      <label class="form-check"><input type="checkbox" id="a_pinned"> ปักหมุดประกาศไว้ด้านบน</label>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>ยกเลิก</button><button type="submit" class="btn btn-pink">บันทึกประกาศ</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Key Modal -->
+<div class="overlay" id="keyOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>🗝️ ใส่คีย์เพื่อดาวน์โหลด</h3><button class="modal-x" data-close>✕</button></div>
+    <form id="keyForm">
+      <div class="field"><label id="keyItemLabel" for="keyInput">รายการ</label><input type="text" id="keyInput" autocomplete="off"><div style="font-size:12px;color:var(--muted);margin-top:4px" id="keyHintText"></div></div>
+      <div class="err-box" id="keyErr">❌ คีย์ไม่ถูกต้อง</div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>ยกเลิก</button><button type="submit" class="btn btn-pink">ตรวจสอบ</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="overlay" id="historyOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h3>📜 ประวัติผู้ใช้ คีย์ และยอดดาวน์โหลด</h3><button class="modal-x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="set-group"><h4>🗝️ ประวัติการใช้คีย์</h4><div id="dialogKeyLogs"></div></div>
+      <div class="set-group"><h4>⬇️ สถิติการดาวน์โหลด</h4><div id="dialogDownloadLogs"></div></div>
+      <div class="modal-actions"><button type="button" class="btn btn-danger btn-sm" id="clearLogsBtn">ล้างประวัติ</button><button type="button" class="btn btn-dark btn-sm" data-close>ปิด</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+
+
+
+
+
+
+</template>
 <script src="login.js"></script>
 </body>
 </html>
